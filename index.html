@@ -319,6 +319,8 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .cal-cell.empty{background:transparent;border:none}
 .cal-cell.f{background:rgba(255,107,26,.14);border-color:rgba(255,107,26,.4)}
 .cal-cell.h{background:rgba(255,179,122,.12);border-color:rgba(255,179,122,.35)}
+.cal-cell.pot{background:rgba(74,163,214,.12);border-color:rgba(74,163,214,.35)}
+.cal-cell.pot .cal-lab{color:#6bb6e0}
 .cal-cell.today{outline:2px solid var(--accent);outline-offset:-1px}
 .cal-d{font-family:'Barlow Condensed';font-weight:600;font-size:13px;color:var(--muted)}
 .cal-lab{font-family:'Barlow Condensed';font-weight:700;font-size:11px;color:var(--warm);line-height:1}
@@ -328,6 +330,7 @@ hr.sep{border:none;border-top:1px solid var(--line);margin:18px 0}
 .cal-legend .lg{width:13px;height:13px;border-radius:4px;display:inline-block}
 .cal-legend .lg.f{background:rgba(255,107,26,.45)}
 .cal-legend .lg.h{background:rgba(255,179,122,.4)}
+.cal-legend .lg.pot{background:rgba(74,163,214,.4)}
 .cal-legend .lg.tdy{outline:2px solid var(--accent);outline-offset:-2px;background:transparent}
 /* Nav: 6 pestañas */
 nav button{font-size:9px}
@@ -2241,26 +2244,26 @@ function f2Warmups(ex, w, tipo){
 // Claves de técnica + referencia de página (paráfrasis del libro) por ejercicio
 const F2_CUES = {
   banca:{p:70,c:['Omóplatos juntos y hundidos en el banco.','Barra a la línea del pezón, codos ~45°.','Pies firmes, arco lumbar natural.','Bloquea arriba sin rebotar en el pecho.']},
-  bancaH:{p:184,c:['Más repes, menos peso: controla la bajada.','Si el banco es regulable, inclínalo en las 2 últimas series.','Descansos cortos (1-2 min): busca el bombeo.']},
+  bancaH:{p:70,c:['Más repes, menos peso: controla la bajada.','Si el banco es regulable, inclínalo en las 2 últimas series.','Descansos cortos (1-2 min): busca el bombeo.']},
   militar:{p:75,c:['Barra sobre las clavículas, codos algo adelante.','Glúteos y abdomen apretados: sin arqueo lumbar.','Mete la cabeza al pasar la barra la frente.']},
-  militarH:{p:184,c:['Rango completo y tempo controlado.','Estricto, sin rebote de piernas.']},
-  remo:{p:183,c:['Cadera atrás, espalda neutra ~45°.','Tira hacia el bajo esternón/ombligo.','Aprieta escápulas arriba; baja controlado.','Sin tirones de lumbar.']},
-  jabalina:{p:184,c:['Barra en landmine; empuja arriba y adelante.','Un lado cada vez; core firme, sin rotar la cadera.','Sin landmine: mancuerna o kettlebell.']},
-  domProno:{p:183,c:['Agarre prono (palmas al frente).','Barbilla sobre la barra, sin balanceo.','Si pasas de las reps, añade lastre.']},
-  domSupino:{p:184,c:['Agarre supino (palmas hacia ti): más bíceps.','Al fallo real, pero con técnica limpia.']},
-  fondos:{p:183,c:['Hombros abajo; ligero adelanto del torso.','Baja a ~90° de codo; hombros lejos de las orejas.','Si pasas las reps, añade lastre.']},
-  encog:{p:184,c:['Solo suben los hombros (trapecio), no gires.','Pausa arriba 1 s; sin impulso.']},
-  elevPiernas:{p:183,c:['Colgado de la barra, sube piernas o rodillas.','Controla la bajada; evita el balanceo.']},
-  situpBarra:{p:183,c:['Sit-up completo con barra ligera al pecho.','Baja vértebra a vértebra.']},
-  sentUnaPierna:{p:184,c:['Sin peso, a una pierna; baja controlado.','Apóyate si hace falta; progresa en rango.']},
-  curlBarra:{p:184,c:['Codos pegados; sin balanceo lumbar.','Sube controlado, aprieta arriba, baja lento.']},
-  curlInv:{p:184,c:['Agarre pronado: antebrazo y braquial.','Muñecas firmes, sin tirones.']},
-  flexPalmada:{p:184,c:['Explosivo: empuja fuerte y palmada.','Si pasas de 15: mochila con peso o pies elevados.']},
-  sentFrontal:{p:184,c:['Barra en deltoides frontales, codos MUY altos.','Torso vertical; baja entre las rodillas.','Si molesta la muñeca, agarre cruzado.']},
-  rumano:{p:184,c:['Piernas casi rectas, cadera atrás.','Barra pegada; estira el femoral, no la lumbar.','Baja a media espinilla y sube con la cadera.']},
-  desplantes:{p:184,c:['Barra a la espalda; paso largo, rodilla casi al suelo.','Tronco erguido; empuja con el talón delantero.','8-10 por pierna.']},
-  talones:{p:184,c:['Rango completo: estira abajo, pausa arriba.','Controla, no rebotes.']},
-  rollout:{p:184,c:['Abdomen apretado todo el recorrido.','No arquees la lumbar; llega hasta donde controles.']},
+  militarH:{p:75,c:['Rango completo y tempo controlado.','Estricto, sin rebote de piernas.']},
+  remo:{p:84,c:['Cadera atrás, espalda neutra ~45°.','Tira hacia el bajo esternón/ombligo.','Aprieta escápulas arriba; baja controlado.','Sin tirones de lumbar.']},
+  jabalina:{p:92,c:['Barra en landmine; empuja arriba y adelante.','Un lado cada vez; core firme, sin rotar la cadera.','Sin landmine: mancuerna o kettlebell.']},
+  domProno:{p:90,c:['Agarre prono (palmas al frente).','Barbilla sobre la barra, sin balanceo.','Si pasas de las reps, añade lastre.']},
+  domSupino:{p:90,c:['Agarre supino (palmas hacia ti): más bíceps.','Al fallo real, pero con técnica limpia.']},
+  fondos:{p:90,c:['Hombros abajo; ligero adelanto del torso.','Baja a ~90° de codo; hombros lejos de las orejas.','Si pasas las reps, añade lastre.']},
+  encog:{p:96,c:['Solo suben los hombros (trapecio), no gires.','Pausa arriba 1 s; sin impulso.']},
+  elevPiernas:{p:88,c:['Colgado de la barra, sube piernas o rodillas.','Controla la bajada; evita el balanceo.']},
+  situpBarra:{p:88,c:['Sit-up completo con barra ligera al pecho.','Baja vértebra a vértebra.']},
+  sentUnaPierna:{p:90,c:['Sin peso, a una pierna; baja controlado.','Apóyate si hace falta; progresa en rango.']},
+  curlBarra:{p:94,c:['Codos pegados; sin balanceo lumbar.','Sube controlado, aprieta arriba, baja lento.']},
+  curlInv:{p:95,c:['Agarre pronado: antebrazo y braquial.','Muñecas firmes, sin tirones.']},
+  flexPalmada:{p:90,c:['Explosivo: empuja fuerte y palmada.','Si pasas de 15: mochila con peso o pies elevados.']},
+  sentFrontal:{p:82,c:['Barra en deltoides frontales, codos MUY altos.','Torso vertical; baja entre las rodillas.','Si molesta la muñeca, agarre cruzado.']},
+  rumano:{p:85,c:['Piernas casi rectas, cadera atrás.','Barra pegada; estira el femoral, no la lumbar.','Baja a media espinilla y sube con la cadera.']},
+  desplantes:{p:91,c:['Barra a la espalda; paso largo, rodilla casi al suelo.','Tronco erguido; empuja con el talón delantero.','8-10 por pierna.']},
+  talones:{p:97,c:['Rango completo: estira abajo, pausa arriba.','Controla, no rebotes.']},
+  rollout:{p:89,c:['Abdomen apretado todo el recorrido.','No arquees la lumbar; llega hasta donde controles.']},
   sentadilla:{p:62,c:['Barra sobre el trapecio.','Rodillas hacia fuera; rompe paralelo.','Empuja todo el pie; pecho arriba.']},
   peso_muerto:{p:66,c:['Barra pegada a la espinilla.','Espalda neutra, dorsales activos.','Cadera y hombros suben juntos.']},
   clean:{p:77,c:['Tirón explosivo: cadera, rodilla y tobillo.','Recibe en cuarto de sentadilla, codos altos.','Técnica > peso; máxima velocidad.']}
@@ -2529,19 +2532,52 @@ function f2Complete(day){
 }
 
 /* ---------- PLAN · Fase II (semana tipo) ---------- */
+// Etiquetas/colores de cada día-tipo de Fase II para el calendario
+const F2_CAL={ tf:{lab:'T·F',cls:'f'}, pf:{lab:'P·F',cls:'f'}, th:{lab:'T·H',cls:'h'}, ph:{lab:'P·H',cls:'h'}, po:{lab:'Pot',cls:'pot'} };
+const F2_WD={ 1:'tf', 2:'pf', 4:'th', 5:'ph', 6:'po' }; // lunes..sábado -> día-tipo (semana tipo del libro)
+function completedMapF2(){ const m={}; Object.keys(S.f2.logs).forEach(n=>{ const l=S.f2.logs[n]; if(l&&l.date&&!l.skipped) m[l.date]=l.dayId; }); return m; }
 function renderCalendarioF2(){
+  if(!calRef){ const t=new Date(); calRef=new Date(t.getFullYear(),t.getMonth(),1); }
+  const y=calRef.getFullYear(), m=calRef.getMonth();
+  const monthName=calRef.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+  const startWd=(new Date(y,m,1).getDay()+6)%7;      // lunes = 0
+  const daysInMonth=new Date(y,m+1,0).getDate();
+  const tIso=todayIso();
+  const done=completedMapF2();
+  let cells='';
+  for(let i=0;i<startWd;i++) cells+=`<div class="cal-cell empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dt=new Date(y,m,d), iso=dateToIso(dt), wd=dt.getDay();
+    const real=done[iso];                          // día ya entrenado
+    const plan=F2_WD[wd];                           // día-tipo según la semana tipo
+    let label='', cls='', chk='';
+    if(real){ const c=F2_CAL[real]||{lab:'·',cls:''}; label=c.lab; cls=c.cls+' done'; chk='<span class="cal-chk">✓</span>'; }
+    else if(plan && iso>=tIso){ const c=F2_CAL[plan]; label=c.lab; cls=c.cls; }   // proyección a futuro
+    cells+=`<div class="cal-cell ${cls} ${iso===tIso?'today':''}">
+      <span class="cal-d">${d}</span>${label?`<span class="cal-lab">${label}</span>`:''}${chk}</div>`;
+  }
   const cur=S.f2.cur, idx=f2DayIdx(cur);
   const semana=[['Lun','Torso · Fuerza'],['Mar','Pierna · Fuerza'],['Mié','Descanso'],['Jue','Torso · Hipertrofia'],['Vie','Pierna · Hipertrofia'],['Sáb','Potencia + HIIT'],['Dom','Descanso']];
   const mapIdx=[0,1,-1,2,3,4,-1]; // día semana -> F2_DAYS idx (-1 descanso)
   app.innerHTML=`<p class="eyebrow">Plan · Fase II</p>
-    <h2 class="h-big" style="font-size:24px">Tu semana</h2>
+    <div class="cal-head">
+      <button class="cal-nav" id="calprev">‹</button>
+      <h2 class="cond" style="font-size:22px;text-transform:capitalize;margin:0">${monthName}</h2>
+      <button class="cal-nav" id="calnext">›</button></div>
+    <div class="cal-grid cal-dow">${['L','M','X','J','V','S','D'].map(x=>`<div>${x}</div>`).join('')}</div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-legend"><span class="lg f"></span> Fuerza <span class="lg h"></span> Hipertrofia <span class="lg pot"></span> Potencia <span class="lg tdy"></span> Hoy · ✓ hecho</div>
+
+    <h2 class="h-big" style="font-size:22px;margin-top:22px">Tu semana tipo</h2>
     <div class="f2week">
       ${semana.map(([d,n],i)=>{ const di=mapIdx[i]; const isNow=di===idx; const rest=di===-1;
         return `<div class="f2wd ${rest?'rest':''} ${isNow?'now':''}"><span class="f2wd-d">${d}</span><span class="f2wd-n">${n}</span>${isNow?'<span class="f2wd-tag">HOY</span>':''}</div>`; }).join('')}
     </div>
     <div class="note" style="margin-top:14px">El <b>sábado (potencia + HIIT)</b> es el día flotante: si una semana no puedes, sáltalo sin penalización. Los 4 días núcleo (2 fuerza + 2 hipertrofia) son el programa.</div>
-    <p class="tiny center" style="margin-top:10px">Distribución orientativa; lo que manda es el orden de los días, no el día de la semana exacto.</p>
+    <p class="tiny center" style="margin-top:10px">El calendario proyecta la semana tipo (lo que manda es el orden de los días, no el día exacto). Los ✓ son lo que ya has entrenado.</p>
     ${camino3HTML()}`;
+  document.getElementById('calprev').onclick=()=>{ calRef=new Date(y,m-1,1); renderCalendarioF2(); };
+  document.getElementById('calnext').onclick=()=>{ calRef=new Date(y,m+1,1); renderCalendarioF2(); };
 }
 // ¿Cuántas semanas llevas de Fase II? (por días completados / 4 núcleo por semana, y por fecha)
 function f2SemanasHechas(){
