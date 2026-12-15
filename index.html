@@ -236,8 +236,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .f2wd-d{font-family:'Barlow Condensed';font-weight:800;font-size:15px;color:var(--warm);width:34px}
 .f2wd-n{flex:1;font-size:14px}
 .f2wd-tag{font-family:'Barlow Condensed';font-weight:700;font-size:11px;color:#160a02;background:var(--accent);padding:2px 8px;border-radius:99px}
-.hist-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start;justify-content:space-between}
+.hist-main{display:flex;gap:12px;flex:1;min-width:0}
 .hist-d{font-family:'Barlow Condensed';font-weight:700;color:var(--muted);min-width:68px;font-size:13px}
+.hist-acts{display:flex;flex-direction:column;gap:5px;flex:none}
+.hist-btn{font-size:11px;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:5px 8px;white-space:nowrap}
+.hist-btn.del{color:#e0594e;border-color:rgba(224,89,78,.3)}
+.hist-btn:active{filter:brightness(1.3)}
+.edit-banner{background:rgba(255,107,26,.12);border:1px solid rgba(255,107,26,.35);border-radius:11px;padding:11px 13px;margin-bottom:14px;font-size:14px;color:var(--warm);font-weight:600}
+.edit-banner b{color:var(--accent)}
+.edit-banner .tiny{color:var(--muted);font-weight:400}
 .f2wu{background:var(--surface-2);border-radius:9px;padding:8px 10px;margin:8px 0}
 .f2wu-t{font-family:'Barlow Condensed';font-weight:700;font-size:11px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
 .f2wu-s{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;color:var(--muted)}
@@ -2378,31 +2386,45 @@ function setFase(n){
 }
 
 /* ---------- HOY · Fase II ---------- */
+let f2Edit=null;  // nº de sesión que se está EDITANDO desde el Historial (null = día de hoy normal)
+function f2CurN(){ return f2Edit!=null ? f2Edit : S.f2.cur; }
 function renderHoyF2(){
-  const cur=S.f2.cur, day=f2Day(cur), wk=f2Week(cur);
-  const dayNum = f2DayIdx(cur)+1;
+  const editing = f2Edit!=null;
+  const cur = editing ? f2Edit : S.f2.cur;
+  const stored = S.f2.logs[cur];
+  const day = (editing && stored && stored.dayId) ? (F2_DAYS.find(d=>d.id===stored.dayId)||f2Day(cur)) : f2Day(cur);
+  const wk=f2Week(cur), dayNum = f2DayIdx(cur)+1;
   const log = S.f2.logs[cur] || {ex:{}};
   app.innerHTML=`
-    <p class="eyebrow">Fase II · Semana ${wk} · Día ${dayNum}/5</p>
+    ${editing?`<div class="edit-banner">✏️ Editando el día <b>${formatEs((stored&&stored.date)||todayIso())}</b> · ${day.name}<br><span class="tiny">Corrige lo que quieras. No cambia tu peso de trabajo actual ni la progresión.</span></div>`:''}
+    ${editing?'':`<p class="eyebrow">Fase II · Semana ${wk} · Día ${dayNum}/5</p>
     <h2 class="h-big" style="font-size:24px;margin-bottom:4px">${day.name}</h2>
-    <p class="sub">${day.tipo==='fuerza'?'Fuerza · 3-5 reps · descansa 2-3 min (máxima tensión)':day.tipo==='hiper'?'Hipertrofia · más reps, menos peso · descansa 1-2 min (estrés metabólico)':'Potencia máxima velocidad + acondicionamiento'}</p>
-    ${day.tipo!=='potencia'?warmupGeneralHTML():''}
+    <p class="sub">${day.tipo==='fuerza'?'Fuerza · 3-5 reps · descansa 2-3 min (máxima tensión)':day.tipo==='hiper'?'Hipertrofia · más reps, menos peso · descansa 1-2 min (estrés metabólico)':'Potencia máxima velocidad + acondicionamiento'}</p>`}
+    ${(!editing && day.tipo!=='potencia')?warmupGeneralHTML():''}
     <div id="f2lifts"></div>
     ${day.tipo==='potencia'?'<div id="f2hiit"></div>':''}
-    <div class="btn-row">
+    ${editing?`<div class="btn-row">
+      <button class="btn ghost" id="f2EditCancel">Cancelar</button>
+      <button class="btn" id="f2EditSave">Guardar cambios</button>
+    </div>`:`<div class="btn-row">
       <button class="btn ghost" id="f2Prev">‹ Anterior</button>
       <button class="btn" id="f2Done">Completar día ›</button>
     </div>
     ${day.optional?'<button class="btn ghost" id="f2Skip" style="margin-top:8px">Saltar este día (opcional)</button>':''}
-    <p class="tiny center">Progresas por semana: primero más repes, y al topar el rango, más peso.</p>`;
+    <p class="tiny center">Progresas por semana: primero más repes, y al topar el rango, más peso.</p>`}`;
   const cont=document.getElementById('f2lifts');
   day.ex.forEach(ex=>cont.appendChild(f2Card(day, ex, log)));
   const wu=document.querySelector('.warmup-card .card-head'); if(wu) wu.onclick=()=>wu.parentElement.classList.toggle('open');
   if(day.tipo==='potencia') document.getElementById('f2hiit').appendChild(f2HiitCard(cur, wk));
-  wireFaseSwitcher();
-  document.getElementById('f2Prev').onclick=()=>{ if(cur>1){ S.f2.cur--; save(); renderHoyF2(); window.scrollTo(0,0);} };
-  document.getElementById('f2Done').onclick=()=>f2Complete(day);
-  const sk=document.getElementById('f2Skip'); if(sk) sk.onclick=()=>{ S.f2.logs[cur]={date:new Date().toISOString().slice(0,10), dayId:day.id, skipped:true, ex:{}}; S.f2.cur++; save(); renderHoyF2(); window.scrollTo(0,0); toast('Día saltado'); };
+  if(editing){
+    document.getElementById('f2EditCancel').onclick=()=>{ f2Edit=null; view='historial'; render(); window.scrollTo(0,0); };
+    document.getElementById('f2EditSave').onclick=()=>{ f2Edit=null; save(); view='historial'; render(); window.scrollTo(0,0); toast('Cambios guardados'); };
+  } else {
+    wireFaseSwitcher();
+    document.getElementById('f2Prev').onclick=()=>{ if(cur>1){ S.f2.cur--; save(); renderHoyF2(); window.scrollTo(0,0);} };
+    document.getElementById('f2Done').onclick=()=>f2Complete(day);
+    const sk=document.getElementById('f2Skip'); if(sk) sk.onclick=()=>{ S.f2.logs[cur]={date:new Date().toISOString().slice(0,10), dayId:day.id, skipped:true, ex:{}}; S.f2.cur++; save(); renderHoyF2(); window.scrollTo(0,0); toast('Día saltado'); };
+  }
 }
 
 function f2Card(day, ex, log){
@@ -2471,7 +2493,9 @@ function f2Card(day, ex, log){
   div.querySelectorAll('[data-f2esf]').forEach(b=>b.onclick=()=>{ const lg=f2EnsureLog(); lg.ex[ex.k]=lg.ex[ex.k]||{}; lg.ex[ex.k].esfuerzo=+b.dataset.f2esf; save();
     div.querySelectorAll('[data-f2esf]').forEach(x=>x.classList.toggle('sel', x===b)); });
   div.querySelector('.card-head').onclick=(e)=>{ if(!e.target.closest('input')) div.classList.toggle('open'); };
-  const wEl=div.querySelector('[data-f2w]'); if(wEl) wEl.addEventListener('change',e=>{ const v=parseFloat(e.target.value); if(v>0){ S.f2.weights[ex.k]=v; save();
+  const wEl=div.querySelector('[data-f2w]'); if(wEl) wEl.addEventListener('change',e=>{ const v=parseFloat(e.target.value); if(v>0){
+    if(f2Edit!=null){ const lg=f2EnsureLog(); lg.ex[ex.k]=lg.ex[ex.k]||{}; lg.ex[ex.k].w=v; save(); }  // editando: guarda en ese día, no en el peso actual
+    else { S.f2.weights[ex.k]=v; save(); }
     const nb=f2Warmups(ex, v, day.tipo); const box=div.querySelector('.f2wu');
     const html = nb.length?`<span class="f2wu-t">Calentamiento (aprox.)</span>${nb.map(s=>`<div class="f2wu-s"><span>${s.r}</span><b>${s.w} kg</b></div>`).join('')}`:'';
     if(box) box.innerHTML=html;
@@ -2504,7 +2528,7 @@ function f2HiitCard(cur, wk){
   return div;
 }
 
-function f2EnsureLog(){ const cur=S.f2.cur; if(!S.f2.logs[cur]) S.f2.logs[cur]={dayId:f2Day(cur).id, ex:{}}; if(!S.f2.logs[cur].ex) S.f2.logs[cur].ex={}; return S.f2.logs[cur]; }
+function f2EnsureLog(){ const cur=f2CurN(); if(!S.f2.logs[cur]) S.f2.logs[cur]={dayId:f2Day(cur).id, ex:{}}; if(!S.f2.logs[cur].ex) S.f2.logs[cur].ex={}; return S.f2.logs[cur]; }
 function f2Complete(day){
   const cur=S.f2.cur;
   const prov = (S.f2.logs[cur] && S.f2.logs[cur].ex) || {};  // outcome/esfuerzo ya marcados
@@ -2631,10 +2655,23 @@ function histFaseIInto(c){
 function histFaseIIInto(c){
   const ns=Object.keys(S.f2.logs).map(Number).filter(n=>S.f2.logs[n].date).sort((a,b)=>b-a);
   c.innerHTML = ns.length?ns.map(n=>{ const l=S.f2.logs[n]; const day=F2_DAYS.find(d=>d.id===l.dayId)||{name:'?'};
-      if(l.skipped) return `<div class="hist-row"><span class="hist-d">${formatEs(l.date)}</span><span>${day.name} · saltado</span></div>`;
+      const acciones=`<div class="hist-acts"><button class="hist-btn" data-edit="${n}">✏️ Editar</button><button class="hist-btn del" data-del="${n}">🗑️ Borrar</button></div>`;
+      if(l.skipped) return `<div class="hist-row"><div class="hist-main"><span class="hist-d">${formatEs(l.date)}</span><span>${day.name} · <i>saltado</i></span></div>${acciones}</div>`;
       const resumen=Object.keys(l.ex||{}).slice(0,3).map(k=>{ const e=l.ex[k]; const r=(e.sets||[]).map(s=>s.reps).filter(x=>x!=null).join('·'); return `${k} ${e.w!=null?e.w+'kg ':''}${r}`; }).join(' · ');
-      return `<div class="hist-row"><span class="hist-d">${formatEs(l.date)}</span><span>${day.name}<br><span class="tiny">${resumen}${l.hiit?` · HIIT ${l.hiit}`:''}</span></span></div>`;
+      return `<div class="hist-row"><div class="hist-main"><span class="hist-d">${formatEs(l.date)}</span><span>${day.name}<br><span class="tiny">${resumen}${l.hiit?` · HIIT ${l.hiit}`:''}</span></span></div>${acciones}</div>`;
     }).join(''):'<div class="note">Aún no has completado ningún día de Fase II.</div>';
+  c.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ f2Edit=+b.dataset.edit; view='hoy'; render(); window.scrollTo(0,0); });
+  c.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>f2DeleteLog(+b.dataset.del));
+}
+function f2DeleteLog(n){
+  const l=S.f2.logs[n]; if(!l) return;
+  const day=F2_DAYS.find(d=>d.id===l.dayId)||{name:'?'};
+  askConfirm(`¿Borrar el día del ${formatEs(l.date)} (${day.name})? No se puede deshacer.`, ()=>{
+    const wasLast = (n===S.f2.cur-1);
+    delete S.f2.logs[n];
+    if(wasLast) S.f2.cur=Math.max(1,S.f2.cur-1);  // si era el último, vuelve a quedar pendiente para rehacerlo
+    save(); renderHistorialF2(); toast('Día borrado');
+  }, 'Borrar');
 }
 
 /* ---------- PROGRESO · Fase II (peso de trabajo por ejercicio) ---------- */
@@ -2829,7 +2866,7 @@ function askConfirm(msg, onYes, yesLabel='Borrar'){
   ov.onclick=(e)=>{ if(e.target===ov) close(); }; // tocar fuera = cancelar
 }
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ view=b.dataset.view; if(view==='progreso')progView=S.fase; if(view==='historial')histTab=(S.fase===2?'f2':'f1'); render(); window.scrollTo(0,0); });
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ view=b.dataset.view; f2Edit=null; if(view==='progreso')progView=S.fase; if(view==='historial')histTab=(S.fase===2?'f2':'f1'); render(); window.scrollTo(0,0); });
 document.getElementById('rest-skip').onclick=stopRest;
 
 render();
