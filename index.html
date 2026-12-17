@@ -246,6 +246,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .edit-banner{background:rgba(255,107,26,.12);border:1px solid rgba(255,107,26,.35);border-radius:11px;padding:11px 13px;margin-bottom:14px;font-size:14px;color:var(--warm);font-weight:600}
 .edit-banner b{color:var(--accent)}
 .edit-banner .tiny{color:var(--muted);font-weight:400}
+.edit-date{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.edit-date label{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700}
+.edit-date input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px 11px;font-size:15px;font-family:inherit}
 .f2wu{background:var(--surface-2);border-radius:9px;padding:8px 10px;margin:8px 0}
 .f2wu-t{font-family:'Barlow Condensed';font-weight:700;font-size:11px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
 .f2wu-s{display:flex;justify-content:space-between;font-size:13px;padding:2px 0;color:var(--muted)}
@@ -2396,7 +2399,9 @@ function renderHoyF2(){
   const wk=f2Week(cur), dayNum = f2DayIdx(cur)+1;
   const log = S.f2.logs[cur] || {ex:{}};
   app.innerHTML=`
-    ${editing?`<div class="edit-banner">✏️ Editando el día <b>${formatEs((stored&&stored.date)||todayIso())}</b> · ${day.name}<br><span class="tiny">Corrige lo que quieras. No cambia tu peso de trabajo actual ni la progresión.</span></div>`:''}
+    ${editing?`<div class="edit-banner">✏️ Editando <b>${day.name}</b><br><span class="tiny">Corrige lo que quieras. No cambia tu peso de trabajo actual ni la progresión.</span>
+      <div class="edit-date"><label>Fecha del día</label><input type="date" id="f2EditDate" value="${(stored&&stored.date)||todayIso()}" max="${todayIso()}"></div>
+    </div>`:''}
     ${editing?'':`<p class="eyebrow">Fase II · Semana ${wk} · Día ${dayNum}/5</p>
     <h2 class="h-big" style="font-size:24px;margin-bottom:4px">${day.name}</h2>
     <p class="sub">${day.tipo==='fuerza'?'Fuerza · 3-5 reps · descansa 2-3 min (máxima tensión)':day.tipo==='hiper'?'Hipertrofia · más reps, menos peso · descansa 1-2 min (estrés metabólico)':'Potencia máxima velocidad + acondicionamiento'}</p>`}
@@ -2417,6 +2422,7 @@ function renderHoyF2(){
   const wu=document.querySelector('.warmup-card .card-head'); if(wu) wu.onclick=()=>wu.parentElement.classList.toggle('open');
   if(day.tipo==='potencia') document.getElementById('f2hiit').appendChild(f2HiitCard(cur, wk));
   if(editing){
+    const dEl=document.getElementById('f2EditDate'); if(dEl) dEl.addEventListener('change',e=>{ const v=e.target.value; if(v && S.f2.logs[cur]){ S.f2.logs[cur].date=v; save(); } });
     document.getElementById('f2EditCancel').onclick=()=>{ f2Edit=null; view='historial'; render(); window.scrollTo(0,0); };
     document.getElementById('f2EditSave').onclick=()=>{ f2Edit=null; save(); view='historial'; render(); window.scrollTo(0,0); toast('Cambios guardados'); };
   } else {
